@@ -8,11 +8,14 @@ function renderHistory() {
 
     chatHistory.forEach(item => {
 
-        let cls = item.role === "user" ? "user" : "bot";
+        const cls = item.role === "user" ? "user" : "bot";
 
         box.innerHTML += `
             <div class="msg ${cls}">
-                <div class="bubble">${item.message}</div>
+                <div class="bubble">
+                    ${item.message}
+                    <div class="chat-time">${item.time}</div>
+                </div>
             </div>
         `;
     });
@@ -33,10 +36,18 @@ async function sendChat() {
 
     if (!msg) return;
 
-    // tampil pesan user
+    const now = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    // tampil user
     box.innerHTML += `
         <div class="msg user">
-            <div class="bubble">${msg}</div>
+            <div class="bubble">
+                ${msg}
+                <div class="chat-time">${now}</div>
+            </div>
         </div>
     `;
 
@@ -46,7 +57,10 @@ async function sendChat() {
 
     box.innerHTML += `
         <div class="msg bot">
-            <div class="bubble" id="${botId}"></div>
+            <div class="bubble">
+                <span id="${botId}"></span>
+                <div class="chat-time">${now}</div>
+            </div>
         </div>
     `;
 

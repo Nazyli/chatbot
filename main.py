@@ -1,5 +1,6 @@
 # ruff: noqa: E402
 from gevent import monkey
+from datetime import datetime
 
 monkey.patch_all()
 
@@ -13,10 +14,14 @@ app = Bottle()
 # HISTORY DUMMY
 # ==================================
 CHAT_HISTORY = [
-    {"role": "user", "message": "Halo"},
-    {"role": "bot", "message": "Halo 👋 Ada yang bisa saya bantu?"},
-    {"role": "user", "message": "Apa itu Bottle?"},
-    {"role": "bot", "message": "Bottle adalah micro framework Python."},
+    {"role": "user", "message": "Halo", "time": "20:10"},
+    {"role": "bot", "message": "Halo 👋 Ada yang bisa saya bantu?", "time": "20:10"},
+    {"role": "user", "message": "Apa itu Bottle?", "time": "20:11"},
+    {
+        "role": "bot",
+        "message": "Bottle adalah micro framework Python.",
+        "time": "20:11",
+    },
 ]
 
 
@@ -45,8 +50,14 @@ def chatbot_chat():
     data = request.json or {}
     user_message = data.get("message", "")
 
-    # simpan ke history
-    CHAT_HISTORY.append({"role": "user", "message": user_message})
+    # save user
+    CHAT_HISTORY.append(
+        {
+            "role": "user",
+            "message": user_message,
+            "time": datetime.now().strftime("%H:%M"),
+        }
+    )
 
     response.content_type = "text/event-stream"
     response.set_header("Cache-Control", "no-cache")
@@ -66,8 +77,14 @@ def chatbot_chat():
             yield f"data: {payload}\n\n"
             time.sleep(0.12)
 
-        # save  bot
-        CHAT_HISTORY.append({"role": "bot", "message": final_text.strip()})
+        # save bot
+        CHAT_HISTORY.append(
+            {
+                "role": "bot",
+                "message": final_text.strip(),
+                "time": datetime.now().strftime("%H:%M"),
+            }
+        )
 
         yield f"data: {json.dumps({'done': True})}\n\n"
 

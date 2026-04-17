@@ -38,3 +38,19 @@ body {
 .bot .bubble {
     background: #e9ecef;
 }
+
+.chat-time {
+    font-size: 11px;
+    margin-top: 6px;
+    opacity: .8;
+}
+
+.user .chat-time {
+    text-align: right;
+    color: rgba(255, 255, 255, .85);
+}
+
+.bot .chat-time {
+    text-align: right;
+    color: #777;
+}
