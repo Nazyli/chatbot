@@ -1,11 +1,37 @@
+const box = document.getElementById("chat-box");
+
+
+// ======================
+// RENDER HISTORY
+// ======================
+function renderHistory() {
+
+    chatHistory.forEach(item => {
+
+        let cls = item.role === "user" ? "user" : "bot";
+
+        box.innerHTML += `
+            <div class="msg ${cls}">
+                <div class="bubble">${item.message}</div>
+            </div>
+        `;
+    });
+
+    box.scrollTop = box.scrollHeight;
+}
+
+renderHistory();
+
+
+// ======================
+// SEND CHAT
+// ======================
 async function sendChat() {
 
     const input = document.getElementById("message");
     const msg = input.value.trim();
 
     if (!msg) return;
-
-    const box = document.getElementById("chat-box");
 
     // tampil pesan user
     box.innerHTML += `
@@ -16,7 +42,6 @@ async function sendChat() {
 
     input.value = "";
 
-    // bubble bot kosong
     const botId = "bot_" + Date.now();
 
     box.innerHTML += `

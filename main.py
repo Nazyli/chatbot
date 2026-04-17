@@ -1,7 +1,4 @@
 # ruff: noqa: E402
-import bottle
-
-print(bottle.__file__)
 from gevent import monkey
 
 monkey.patch_all()
@@ -10,42 +7,67 @@ from bottle import Bottle, request, response, template, static_file
 import json
 import time
 
+app = Bottle()
 
-app: Bottle = Bottle()
+# ==================================
+# HISTORY DUMMY
+# ==================================
+CHAT_HISTORY = [
+    {"role": "user", "message": "Halo"},
+    {"role": "bot", "message": "Halo 👋 Ada yang bisa saya bantu?"},
+    {"role": "user", "message": "Apa itu Bottle?"},
+    {"role": "bot", "message": "Bottle adalah micro framework Python."},
+]
 
 
-# static file
-@app.route("/static/<filepath:path>")  # type: ignore
+# ==================================
+# STATIC
+# ==================================
+@app.route("/static/<filepath:path>")
 def server_static(filepath):
     return static_file(filepath, root="./static")
 
 
-@app.route("/")  # type: ignore
+# ==================================
+# HOME
+# ==================================
+@app.route("/")
 def index():
-    return template("index.html")
+    return template("index.html", history=json.dumps(CHAT_HISTORY))
 
 
-# endpoint chat streaming
-@app.post("/chat")  # type: ignore
+# ==================================
+# CHAT STREAMING
+# ==================================
+@app.post("/chat")
 def chatbot_chat():
 
     data = request.json or {}
-    user_message = data.get("message", "")  # type: ignore
+    user_message = data.get("message", "")
+
+    # simpan ke history
+    CHAT_HISTORY.append({"role": "user", "message": user_message})
 
     response.content_type = "text/event-stream"
     response.set_header("Cache-Control", "no-cache")
-    response.set_header("Connection", "keep-alive")
 
     def generate():
 
-        answer = (
-            f"Halo 👋 kamu bilang: {user_message}. Saya chatbot streaming realtime."
-        )
+        answer = f"Kamu berkata: {user_message}. Saya chatbot Bottle."
+
+        final_text = ""
 
         for word in answer.split():
-            payload = json.dumps({"token": word + " "})
+            token = word + " "
+            final_text += token
+
+            payload = json.dumps({"token": token})
+
             yield f"data: {payload}\n\n"
             time.sleep(0.12)
+
+        # save  bot
+        CHAT_HISTORY.append({"role": "bot", "message": final_text.strip()})
 
         yield f"data: {json.dumps({'done': True})}\n\n"
 
